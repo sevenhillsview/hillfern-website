@@ -3,7 +3,7 @@
    Plain hand-written CSS. No framework, no build step.
    Sections: 1 Tokens · 2 Base · 3 Header · 4 Hero + floating
    books · 5 Sections & cards · 6 Footer · 7 Legal pages ·
-   8 Reduced motion & small screens
+   8 Reduced motion & small screens · 9 Falling background
    ============================================================ */
 
 /* ---------- 1. Design tokens ---------- */
@@ -66,7 +66,7 @@ a:focus-visible, .btn:focus-visible {
   display: flex; align-items: center; gap: 0.7rem;
   text-decoration: none; font-weight: 800; font-size: 1.3rem;
 }
-.brand img { width: 44px; height: 55px; object-fit: cover; border-radius: 12px; }
+.brand img { width: 80px; height: 100px; object-fit: cover; border-radius: 14px; }
 .brand em { display: block; font-style: normal; font-weight: 600; font-size: 0.8rem; color: var(--sage); }
 .site-header nav ul, .site-footer nav ul {
   display: flex; flex-wrap: wrap; gap: 1.2rem;
@@ -192,10 +192,40 @@ audio { width: min(100%, 34rem); }
 @media (prefers-reduced-motion: reduce) {
   .float-book img, .float-shadow { animation: none; }
   .float-book, .float-book:hover { transition: none; transform: none; }
+  .falling-sky { display: none; }
 }
 
 @media (max-width: 560px) {
   .float-stage { gap: 0.6rem; padding-top: 2.2rem; }
   .float-book { width: 30vw; }
   .site-header { justify-content: center; text-align: center; }
+  .brand img { width: 62px; height: 78px; }
+}
+
+/* ---------- 9. Falling background ---------- */
+/* Gum leaves, tiny stars and moonflowers drifting slowly behind the
+   page. Deliberately faint — small pieces, low opacity, long falls,
+   few at a time. The layer is fixed, sits behind all content and
+   never intercepts clicks; pieces are spawned by main.js only when
+   motion is welcome (see the reduced-motion block in section 8). */
+.falling-sky {
+  position: fixed; inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+.fall-piece {
+  position: absolute; top: -8vh;
+  opacity: 0;
+  animation-name: fall-drift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+.fall-piece svg { display: block; width: 100%; height: auto; }
+@keyframes fall-drift {
+  0%   { transform: translate3d(0, -8vh, 0) rotate(0deg); opacity: 0; }
+  8%   { opacity: var(--fall-opacity, 0.3); }
+  92%  { opacity: var(--fall-opacity, 0.3); }
+  100% { transform: translate3d(var(--fall-sway, 3rem), 112vh, 0) rotate(var(--fall-spin, 240deg)); opacity: 0; }
 }

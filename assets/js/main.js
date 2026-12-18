@@ -10,6 +10,40 @@ document.querySelectorAll("[data-year]").forEach((el) => {
 // Smooth in-page scrolling for anchor links, unless the reader
 // prefers reduced motion.
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Gentle falling background: gum leaves, tiny stars and moonflowers
+// drifting slowly down behind the page (see .falling-sky in the CSS).
+// Kept deliberately faint and sparse. Skipped entirely — no pieces are
+// created — when the reader prefers reduced motion.
+const sky = document.querySelector(".falling-sky");
+if (sky && !reduceMotion) {
+  const SHAPES = {
+    leaf:
+      '<svg viewBox="0 0 40 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M2 12C10 3 26 1 38 10 30 20 13 22 2 12Z" fill="#65945e"/></svg>',
+    star:
+      '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 1l2.6 7.2L22 9.3l-5.7 4.9L18 22l-6-4.4L6 22l1.7-7.8L2 9.3l7.4-1.1Z" fill="#b97f22"/></svg>',
+    moonflower:
+      '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g fill="#fffdf7" stroke="#9db8a9" stroke-width="1"><ellipse cx="12" cy="6.5" rx="3.4" ry="5"/><ellipse cx="12" cy="6.5" rx="3.4" ry="5" transform="rotate(72 12 12)"/><ellipse cx="12" cy="6.5" rx="3.4" ry="5" transform="rotate(144 12 12)"/><ellipse cx="12" cy="6.5" rx="3.4" ry="5" transform="rotate(216 12 12)"/><ellipse cx="12" cy="6.5" rx="3.4" ry="5" transform="rotate(288 12 12)"/></g><circle cx="12" cy="12" r="2.2" fill="#b97f22"/></svg>',
+  };
+  const KINDS = ["leaf", "star", "leaf", "moonflower", "leaf", "star"];
+  const COUNT = window.innerWidth < 560 ? 7 : 12;
+  for (let i = 0; i < COUNT; i++) {
+    const kind = KINDS[i % KINDS.length];
+    const piece = document.createElement("span");
+    piece.className = "fall-piece";
+    piece.innerHTML = SHAPES[kind];
+    const size = kind === "star" ? 8 + Math.random() * 6 : 14 + Math.random() * 12;
+    piece.style.width = size.toFixed(0) + "px";
+    piece.style.left = (Math.random() * 96).toFixed(1) + "vw";
+    piece.style.setProperty("--fall-opacity", (0.16 + Math.random() * 0.2).toFixed(2));
+    piece.style.setProperty("--fall-sway", (Math.random() * 6 - 3).toFixed(1) + "rem");
+    piece.style.setProperty("--fall-spin", (Math.random() * 260 - 130).toFixed(0) + "deg");
+    piece.style.animationDuration = (26 + Math.random() * 22).toFixed(1) + "s";
+    // Negative delay spreads pieces down the page from the first paint.
+    piece.style.animationDelay = (-Math.random() * 40).toFixed(1) + "s";
+    sky.appendChild(piece);
+  }
+}
 if (!reduceMotion) {
   document.querySelectorAll('a[href^="#"]').forEach((link) => {
     link.addEventListener("click", (event) => {
