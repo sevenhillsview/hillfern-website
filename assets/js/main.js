@@ -85,33 +85,48 @@ if (waitlistForm) {
     waitlistForm.querySelectorAll('input[type="hidden"]').forEach((field) => {
       if (field.name) payload[field.name] = field.value;
     });
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 12000);
-    try {
-      const response = await fetch(
-        "https://formsubmit.co/ajax/info@sevenhillsview.com",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify(payload),
-          signal: controller.signal,
-        }
-      );
-      clearTimeout(timer);
-      if (!response.ok) throw new Error("form service error");
-      window.location.assign("https://hillfern.com/thanks.html");
-    } catch (error) {
-      clearTimeout(timer);
-      if (status) {
-        status.textContent =
-          "That was slow — sending you the regular way instead…";
+    const attempt = async () => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
+      try {
+        const response = await fetch(
+          "https://formsubmit.co/ajax/info@sevenhillsview.com",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
+            },
+            body: JSON.stringify(payload),
+            signal: controller.signal,
+          }
+        );
+        if (!response.ok) throw new Error("form service error");
+        return true;
+      } finally {
+        clearTimeout(timer);
       }
-      // Native POST fallback (bypasses this handler; the form's action and
-      // hidden fields, including _next, do the rest).
-      HTMLFormElement.prototype.submit.call(waitlistForm);
+    };
+    let ok = await attempt().catch(() => false);
+    if (!ok) {
+      // One quiet retry — the form service has brief server hiccups, and a
+      // visitor should never be dumped on the service's own error page.
+      if (status) status.textContent = "Still adding you — one more moment…";
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      ok = await attempt().catch(() => false);
+    }
+    if (ok) {
+      window.location.assign("https://hillfern.com/thanks.html");
+    } else if (status) {
+      if (button) {
+        button.disabled = false;
+        button.textContent = "Join the waitlist";
+      }
+      status.innerHTML =
+        "Our form service is having a hiccup right now. Please try again in " +
+        "a few minutes — or email " +
+        '<a href="mailto:info@sevenhillsview.com?subject=Join%20the%20Hillfern%20waitlist">' +
+        "info@sevenhillsview.com</a> and we will add you by hand.";
     }
   });
 }
