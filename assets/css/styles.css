@@ -229,3 +229,13 @@ audio { width: min(100%, 34rem); }
   92%  { opacity: var(--fall-opacity, 0.3); }
   100% { transform: translate3d(var(--fall-sway, 3rem), 112vh, 0) rotate(var(--fall-spin, 240deg)); opacity: 0; }
 }
+
+/* Waitlist form */
+.join-form { max-width: 34rem; margin: 1.25rem auto; text-align: left; }
+.join-form label { display: block; font-weight: 600; margin-bottom: 0.4rem; }
+.join-row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.join-row input {
+  flex: 1 1 16rem; padding: 0.7rem 0.9rem; font: inherit;
+  border: 2px solid var(--ink); border-radius: 0.6rem; background: #fff; color: var(--ink);
+}
+.form-note { font-size: 0.9rem; margin-top: 0.7rem; }
