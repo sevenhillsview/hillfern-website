@@ -57,3 +57,61 @@ if (!reduceMotion) {
     });
   });
 }
+
+// Waitlist form: submit in the background via FormSubmit's AJAX endpoint so
+// the page never sits on a slow full-page redirect (the plain POST route was
+// timing out for some visitors, and its bot-check page could hang). On
+// success we send the reader to the thank-you page ourselves. If the AJAX
+// call fails or stalls past 12 seconds, we fall back to the form's normal
+// POST so a signup is never lost. With JavaScript off, the plain POST runs
+// exactly as before.
+const waitlistForm = document.getElementById("waitlist-form");
+if (waitlistForm) {
+  waitlistForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const status = document.getElementById("waitlist-status");
+    const button = waitlistForm.querySelector('button[type="submit"]');
+    const email = document.getElementById("waitlist-email").value.trim();
+    if (!email) {
+      waitlistForm.submit();
+      return;
+    }
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Joining…";
+    }
+    if (status) status.textContent = "One moment — adding you to the family…";
+    const payload = { email: email, _subject: "Hillfern waitlist signup" };
+    waitlistForm.querySelectorAll('input[type="hidden"]').forEach((field) => {
+      if (field.name) payload[field.name] = field.value;
+    });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch(
+        "https://formsubmit.co/ajax/info@sevenhillsview.com",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify(payload),
+          signal: controller.signal,
+        }
+      );
+      clearTimeout(timer);
+      if (!response.ok) throw new Error("form service error");
+      window.location.assign("https://hillfern.com/thanks.html");
+    } catch (error) {
+      clearTimeout(timer);
+      if (status) {
+        status.textContent =
+          "That was slow — sending you the regular way instead…";
+      }
+      // Native POST fallback (bypasses this handler; the form's action and
+      // hidden fields, including _next, do the rest).
+      HTMLFormElement.prototype.submit.call(waitlistForm);
+    }
+  });
+}

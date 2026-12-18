@@ -197,9 +197,11 @@
       <p>Book 1's read-aloud bundle is out now, and the paperback and Kindle
          editions are on their way. Leave your email and we will write to you
          when each book launches — no noise, just launch news.</p>
-      <form class="join-form" action="https://formsubmit.co/info@sevenhillsview.com" method="POST">
+      <form class="join-form" id="waitlist-form" action="https://formsubmit.co/info@sevenhillsview.com" method="POST">
         <input type="hidden" name="_subject" value="Hillfern waitlist signup">
         <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
         <input type="hidden" name="_next" value="https://hillfern.com/thanks.html">
         <input type="hidden" name="_autoresponse" value="Welcome to the family! 🌿 You did it — you're on the Hillfern waitlist. Hillfern is doing a happy little wiggle under the Big Gum Tree, and Willa, Lark and Eddie are already arguing (politely) about who gets to tell you first when the next book lands. Here's what happens now: when each Hush Bedtime Story launches — paperback, Kindle, and the next read-aloud bundles — you'll be among the very first to know. No noise, no spam, just goodnight news worth opening. Meet the whole family here: https://hillfern.com/thanks.html — and while you wait, Book 1's read-aloud bundle (the book, the narration, and five coloring pages) is already out: https://sevenhillsview.gumroad.com/l/wcwpvu Sweet dreams start here. — Hillfern & friends, and the grown-ups at Seven Hills View LLC. (Getting this by mistake, or want off the list? Just reply and say so — we'll take you off right away.)">
         <label for="waitlist-email">Email address</label>
@@ -208,6 +210,7 @@
                  placeholder="you@example.com">
           <button class="btn btn-primary" type="submit">Join the waitlist</button>
         </div>
+        <p class="form-note" id="waitlist-status" role="status" aria-live="polite"></p>
         <p class="form-note">By joining, you agree to get launch emails about the
            Hillfern books from Seven Hills View LLC. We use your email only for
            that, we never sell it, and you can leave any time by replying to an
