@@ -58,7 +58,7 @@ if (!reduceMotion) {
   });
 }
 
-// Waitlist form: submit in the background via FormSubmit's AJAX endpoint so
+// Waitlist form: submit in the background via Web3Forms' API so
 // the page never sits on a slow full-page redirect (the plain POST route was
 // timing out for some visitors, and its bot-check page could hang). On
 // success we send the reader to the thank-you page ourselves. If the AJAX
@@ -81,7 +81,7 @@ if (waitlistForm) {
       button.textContent = "Joining…";
     }
     if (status) status.textContent = "One moment — adding you to the family…";
-    const payload = { email: email, _subject: "Hillfern waitlist signup" };
+    const payload = { email: email, botcheck: "" };
     waitlistForm.querySelectorAll('input[type="hidden"]').forEach((field) => {
       if (field.name) payload[field.name] = field.value;
     });
@@ -89,19 +89,20 @@ if (waitlistForm) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 12000);
       try {
-        const response = await fetch(
-          "https://formsubmit.co/ajax/info@sevenhillsview.com",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Accept: "application/json",
-            },
-            body: JSON.stringify(payload),
-            signal: controller.signal,
-          }
-        );
+        const response = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify(payload),
+          signal: controller.signal,
+        });
         if (!response.ok) throw new Error("form service error");
+        const data = await response.json().catch(() => null);
+        if (!data || data.success !== true) {
+          throw new Error("form service error");
+        }
         return true;
       } finally {
         clearTimeout(timer);
