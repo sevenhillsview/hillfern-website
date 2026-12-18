@@ -1,0 +1,201 @@
+/* ============================================================
+   Hillfern — Hush Bedtime Stories
+   Plain hand-written CSS. No framework, no build step.
+   Sections: 1 Tokens · 2 Base · 3 Header · 4 Hero + floating
+   books · 5 Sections & cards · 6 Footer · 7 Legal pages ·
+   8 Reduced motion & small screens
+   ============================================================ */
+
+/* ---------- 1. Design tokens ---------- */
+:root {
+  --cream: #fff8ec;
+  --paper: #fffdf7;
+  --ink: #1f4e4a;          /* deep teal — main text/headings */
+  --ink-soft: #38635e;
+  --sage: #65945e;
+  --sage-soft: #dcebe4;
+  --gold: #b97f22;         /* darkened gold: AA on cream */
+  --card-border: #e5dcc8;
+  --radius: 18px;
+  --shadow-soft: 0 18px 40px rgba(31, 78, 74, 0.14);
+  --font-main: ui-rounded, "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+/* ---------- 2. Base ---------- */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font-main);
+  background: var(--cream);
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+img { max-width: 100%; height: auto; display: block; }
+
+h1, h2, h3 { line-height: 1.2; margin: 0 0 0.5em; }
+h2 { font-size: clamp(1.7rem, 3.5vw, 2.4rem); }
+
+a { color: var(--ink); }
+a:focus-visible, .btn:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.btn {
+  display: inline-block;
+  padding: 0.8rem 1.5rem;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.btn-primary { background: var(--ink); color: #fff; }
+.btn-primary:hover { background: var(--ink-soft); }
+.btn-ghost { border: 2px solid var(--ink); color: var(--ink); background: transparent; }
+.btn-ghost:hover { background: var(--sage-soft); }
+
+/* ---------- 3. Header ---------- */
+.site-header {
+  display: flex; flex-wrap: wrap; gap: 1rem;
+  align-items: center; justify-content: space-between;
+  padding: 1rem clamp(1rem, 5vw, 3rem);
+}
+.brand {
+  display: flex; align-items: center; gap: 0.7rem;
+  text-decoration: none; font-weight: 800; font-size: 1.3rem;
+}
+.brand img { width: 44px; height: 55px; object-fit: cover; border-radius: 12px; }
+.brand em { display: block; font-style: normal; font-weight: 600; font-size: 0.8rem; color: var(--sage); }
+.site-header nav ul, .site-footer nav ul {
+  display: flex; flex-wrap: wrap; gap: 1.2rem;
+  list-style: none; margin: 0; padding: 0;
+}
+.site-header nav a { text-decoration: none; font-weight: 600; }
+.site-header nav a:hover { text-decoration: underline; }
+.nav-cta { background: var(--ink); color: #fff !important; padding: 0.5rem 1rem; border-radius: 999px; }
+
+/* ---------- 4. Hero + the floating books ---------- */
+.hero {
+  padding: clamp(1rem, 4vw, 3rem) clamp(1rem, 5vw, 3rem) 0;
+  text-align: center;
+}
+.eyebrow {
+  text-transform: uppercase; letter-spacing: 0.18em;
+  color: var(--sage); font-weight: 700; font-size: 0.85rem; margin: 0;
+}
+.hero h1 { font-size: clamp(2.4rem, 6vw, 4rem); }
+.hero-lede { max-width: 42rem; margin: 0 auto 1.2rem; font-size: 1.1rem; color: var(--ink-soft); }
+.hero-actions { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; }
+
+/* The stage the books float on */
+.float-stage {
+  display: flex; justify-content: center; align-items: flex-start;
+  gap: clamp(0.8rem, 4vw, 3rem);
+  padding: 3.2rem 1rem 2.6rem;
+}
+.float-book {
+  margin: 0; position: relative;
+  width: clamp(150px, 24vw, 250px);
+  transition: transform 0.45s ease;
+}
+.float-book img {
+  width: 100%; height: auto;          /* natural 5:8 proportions, never stretched */
+  border-radius: 10px;
+  box-shadow: var(--shadow-soft);
+  animation: float-bob 6s ease-in-out infinite;
+}
+.float-book--1 img { animation-duration: 6s;   animation-delay: 0s; }
+.float-book--2 img { animation-duration: 7.2s; animation-delay: -2.4s; margin-top: 1.6rem; }
+.float-book--3 img { animation-duration: 6.6s; animation-delay: -4.2s; margin-top: 0.6rem; }
+
+/* Soft shadow on the "ground" that breathes with the bob */
+.float-shadow {
+  display: block; width: 70%; height: 16px; margin: 2.4rem auto 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(31, 78, 74, 0.35), transparent 70%);
+  animation: shadow-breathe 6s ease-in-out infinite;
+}
+.float-book--2 .float-shadow { animation-duration: 7.2s; animation-delay: -2.4s; }
+.float-book--3 .float-shadow { animation-duration: 6.6s; animation-delay: -4.2s; }
+
+/* Slight tilt when a reader leans in */
+.float-book:hover { transform: rotate(-1.6deg) scale(1.03); }
+.float-book--3:hover { transform: rotate(1.6deg) scale(1.03); }
+.float-book:hover img { animation-play-state: paused; }
+
+@keyframes float-bob {
+  0%, 100% { transform: translateY(0) rotate(-0.6deg); }
+  50%      { transform: translateY(-16px) rotate(0.8deg); }
+}
+@keyframes shadow-breathe {
+  0%, 100% { transform: scaleX(1);    opacity: 0.85; }
+  50%      { transform: scaleX(0.82); opacity: 0.55; }
+}
+
+/* ---------- 5. Sections & cards ---------- */
+.section {
+  padding: clamp(2rem, 5vw, 3.5rem) clamp(1rem, 5vw, 3rem);
+  max-width: 72rem; margin: 0 auto;
+}
+.section-lede { color: var(--ink-soft); max-width: 40rem; }
+
+.book-grid, .friend-grid {
+  display: grid; gap: 1.4rem; margin-top: 1.6rem;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+}
+.book-card, .friend-card {
+  background: var(--paper);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: 1.1rem;
+  box-shadow: 0 6px 18px rgba(31, 78, 74, 0.06);
+}
+.book-card img { border-radius: 10px; margin-bottom: 0.9rem; }
+.book-moral { color: var(--gold); font-weight: 700; margin: 0 0 0.4rem; }
+.badge {
+  display: inline-block; background: var(--sage-soft); color: var(--ink);
+  font-weight: 700; font-size: 0.85rem;
+  padding: 0.25rem 0.8rem; border-radius: 999px;
+}
+.friend-card img { border-radius: 12px; margin-bottom: 0.8rem; aspect-ratio: 4 / 5; object-fit: cover; width: 100%; }
+
+audio { width: min(100%, 34rem); }
+
+.coloring-wrap {
+  display: grid; gap: 1.4rem; align-items: center;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+.coloring-wrap img { border-radius: var(--radius); border: 1px solid var(--card-border); }
+
+.parent-notes { max-width: 46rem; }
+.parent-notes li { margin-bottom: 0.7rem; }
+
+.join { text-align: center; }
+.join p { max-width: 38rem; margin-left: auto; margin-right: auto; }
+
+/* ---------- 6. Footer ---------- */
+.site-footer {
+  border-top: 1px solid var(--card-border);
+  padding: 1.6rem clamp(1rem, 5vw, 3rem) 2.2rem;
+  text-align: center; color: var(--ink-soft);
+}
+.site-footer nav ul { justify-content: center; }
+.footer-note { font-size: 0.9rem; }
+
+/* ---------- 7. Legal pages ---------- */
+.legal { max-width: 46rem; margin: 0 auto; padding: 1rem clamp(1rem, 5vw, 2rem) 3rem; }
+.legal h1 { font-size: 2rem; }
+
+/* ---------- 8. Reduced motion & small screens ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .float-book img, .float-shadow { animation: none; }
+  .float-book, .float-book:hover { transition: none; transform: none; }
+}
+
+@media (max-width: 560px) {
+  .float-stage { gap: 0.6rem; padding-top: 2.2rem; }
+  .float-book { width: 30vw; }
+  .site-header { justify-content: center; text-align: center; }
+}

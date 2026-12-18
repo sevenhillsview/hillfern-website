@@ -1,0 +1,56 @@
+# Deploy the Hillfern site to GitHub Pages (hillfern.com).
+#
+# How it works:
+#   1. A push to `main` (or a manual "Run workflow") starts this workflow.
+#   2. The site files are packaged as a Pages artifact.
+#   3. The deploy job runs in the `production` environment. If that
+#      environment has "Required reviewers" configured in the repo settings
+#      (Settings -> Environments -> production), a human must approve the
+#      run before anything goes live. That approval is the deployment gate.
+#
+# One-time setup in GitHub:
+#   - Settings -> Pages -> Source: "GitHub Actions".
+#   - Settings -> Environments -> production -> Required reviewers: add the
+#     approver(s). Without this, deploys to `main` go live immediately.
+#   - DNS at Namecheap must point hillfern.com at GitHub Pages
+#     (see README.md) and the custom domain set under Settings -> Pages.
+
+name: Deploy site to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Allow one deployment at a time; do not cancel a deploy that is mid-flight.
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to GitHub Pages
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload the site as a Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "."
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
