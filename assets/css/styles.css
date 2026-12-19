@@ -169,6 +169,18 @@ audio { width: min(100%, 34rem); }
 }
 .coloring-wrap img { border-radius: var(--radius); border: 1px solid var(--card-border); }
 
+.coloring-grid {
+  display: grid; gap: 1.1rem; margin-top: 1.6rem;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+.coloring-card { margin: 0; text-align: center; }
+.coloring-card img {
+  border-radius: var(--radius); border: 1px solid var(--card-border);
+  width: 100%; height: auto; background: #fff; display: block;
+}
+.coloring-card a:hover img { box-shadow: 0 6px 18px rgba(31, 78, 74, 0.14); }
+.coloring-card figcaption { margin-top: 0.45rem; font-weight: 600; color: var(--ink-soft); font-size: 0.95rem; }
+
 .parent-notes { max-width: 46rem; }
 .parent-notes li { margin-bottom: 0.7rem; }
 
